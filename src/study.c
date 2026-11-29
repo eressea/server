@@ -51,7 +51,7 @@
 #include <string.h>
 #include <math.h>
 
-#define TEACH_ALL 1
+#undef TEACH_ALL
 #define TEACH_FRIENDS
 
 skill_t getskill(const struct locale *lang)
@@ -251,7 +251,11 @@ int teach_cmd(unit * teacher, struct order *ord)
 
     count = 0;
 
-#if TEACH_ALL
+#ifdef TEACH_ALL
+    /**
+     * @see https://bugs.eressea.de/view.php?id=3144
+     * this doesn't check magic domains when teaching other faction's magicians!
+     */
     init_order(ord, NULL);
 
     if (getparam(teacher->faction->locale) == P_ANY) {
