@@ -4187,7 +4187,7 @@ int sp_puttorest(castorder * co)
     message *seen = msg_message("puttorest", "mage", mage);
     message *unseen = msg_message("puttorest", "mage", (unit *)NULL);
 
-    if (laid_to_rest < dead) laid_to_rest = dead;
+    if (laid_to_rest > dead) laid_to_rest = dead;
 
     deathcounts(r, -laid_to_rest);
 

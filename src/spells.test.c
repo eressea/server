@@ -317,6 +317,27 @@ static void test_magicrunes(CuTest *tc) {
     test_teardown();
 }
 
+static void test_puttorest(CuTest *tc) {
+    struct region *r;
+    struct faction *f;
+    unit *u;
+    castorder co;
+    test_setup();
+    r = test_create_plain(0, 0);
+    f = test_create_faction();
+    u = test_create_unit(f, r);
+
+    test_create_castorder(&co, u, 1, 1., 0, NULL);
+    deathcounts(r, 100);
+    random_source_inject_constants(1.0, 20);
+    CuAssertIntEquals(tc, co.level, sp_puttorest(&co));
+    CuAssertIntEquals(tc, 58, deathcount(r));
+    random_source_inject_constants(1.0, 0);
+    CuAssertIntEquals(tc, co.level, sp_puttorest(&co));
+    CuAssertIntEquals(tc, 56, deathcount(r));
+    test_teardown();
+}
+
 static void test_speed2(CuTest *tc) {
     struct region *r;
     struct faction *f;
@@ -2597,6 +2618,7 @@ CuSuite *get_spells_suite(void)
     SUITE_ADD_TEST(suite, test_break_curse_too_weak);
     SUITE_ADD_TEST(suite, test_break_curse_resists);
     SUITE_ADD_TEST(suite, test_magicrunes);
+    SUITE_ADD_TEST(suite, test_puttorest);
 
     return suite;
 }
