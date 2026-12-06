@@ -1016,6 +1016,26 @@ static void test_summonundead(CuTest *tc) {
     test_teardown();
 }
 
+static void test_summonundead_limited(CuTest *tc) {
+    unit *u, *us;
+    region *r;
+    castorder co;
+    int level = 8; /* <=8: Skeletons */
+
+    test_setup();
+    test_create_race(racenames[RC_SKELETON]);
+    random_source_inject_constants(0.0, 45000);
+    deathcounts(r = test_create_plain(0, 0), 10); /* only 10 undead to find here */
+    u = test_create_unit(test_create_faction(), r);
+    test_create_castorder(&co, u, level, (float)level + 1.0f, 0, NULL);
+
+    CuAssertIntEquals(tc, co.level, sp_summonundead(&co));
+    CuAssertPtrNotNull(tc, us = u->next);
+    CuAssertIntEquals(tc, 10, us->number);
+    CuAssertIntEquals(tc, 0, deathcount(r));
+    test_teardown();
+}
+
 static void test_maelstrom(CuTest *tc) {
     unit *u;
     region *r;
@@ -2578,6 +2598,7 @@ CuSuite *get_spells_suite(void)
     SUITE_ADD_TEST(suite, test_change_race);
     SUITE_ADD_TEST(suite, test_summonent);
     SUITE_ADD_TEST(suite, test_summonundead);
+    SUITE_ADD_TEST(suite, test_summonundead_limited);
     SUITE_ADD_TEST(suite, test_maelstrom);
     SUITE_ADD_TEST(suite, test_blessedharvest);
     SUITE_ADD_TEST(suite, test_kaelteschutz);
