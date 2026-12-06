@@ -8,7 +8,7 @@ int rng_injectable_int(void);
 # include "mtrand.h"
 # define rng_init(seed) init_genrand(seed)
 # define rng_int rng_injectable_int
-# define rng_uint (unsigned int)genrand_int32
+# define rng_uint (unsigned int)rng_injectable_int
 # define rng_double rng_injectable_double
 # define RNG_RAND_MAX 0x7fffffff
 #else

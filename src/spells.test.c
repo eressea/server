@@ -317,6 +317,27 @@ static void test_magicrunes(CuTest *tc) {
     test_teardown();
 }
 
+static void test_puttorest(CuTest *tc) {
+    struct region *r;
+    struct faction *f;
+    unit *u;
+    castorder co;
+    test_setup();
+    r = test_create_plain(0, 0);
+    f = test_create_faction();
+    u = test_create_unit(f, r);
+
+    test_create_castorder(&co, u, 1, 1., 0, NULL);
+    deathcounts(r, 100);
+    random_source_inject_constants(1.0, 20);
+    CuAssertIntEquals(tc, co.level, sp_puttorest(&co));
+    CuAssertIntEquals(tc, 58, deathcount(r));
+    random_source_inject_constants(1.0, 0);
+    CuAssertIntEquals(tc, co.level, sp_puttorest(&co));
+    CuAssertIntEquals(tc, 56, deathcount(r));
+    test_teardown();
+}
+
 static void test_speed2(CuTest *tc) {
     struct region *r;
     struct faction *f;
@@ -968,15 +989,18 @@ static void test_summonundead(CuTest *tc) {
     int level = 8; /* <=8: Skeletons */
 
     test_setup();
+    random_source_inject_constants(0.0, 45000);
     rc = test_create_race(racenames[RC_SKELETON]);
     deathcounts(r = test_create_plain(0, 0), 1000);
     u = test_create_unit(test_create_faction(), r);
     test_create_castorder(&co, u, level, (float)level + 1.0f, 0, NULL);
 
-    CuAssertIntEquals(tc, 8, sp_summonundead(&co));
+    CuAssertIntEquals(tc, co.level, sp_summonundead(&co));
     CuAssertPtrNotNull(tc, test_find_faction_message(u->faction, "summonundead_effect_1"));
     CuAssertPtrNotNull(tc, test_find_region_message(r, "summonundead_effect_2", NULL));
     CuAssertPtrNotNull(tc, us = u->next);
+    CuAssertIntEquals(tc, 92, us->number);
+    CuAssertIntEquals(tc, 1000 - us->number, deathcount(r));
     CuAssertPtrEquals(tc, u->faction, us->faction);
     CuAssertPtrEquals(tc, rc, (race *)u_race(us));
     for (sk = 0; sk != MAXSKILLS; ++sk) {
@@ -989,6 +1013,70 @@ static void test_summonundead(CuTest *tc) {
     }
     test_clear_messages(u->faction);
 
+    test_teardown();
+}
+
+static void test_summonundead_races(CuTest *tc) {
+    unit *u, *us;
+    region *r;
+    castorder co;
+    struct race *rc;
+
+    test_setup();
+    deathcounts(r = test_create_plain(0, 0), 1000);
+    u = test_create_unit(test_create_faction(), r);
+
+    /* levels 1-8: skeletons */
+    test_create_castorder(&co, u, 1, 10.0f, 0, NULL);
+    rc = test_create_race(racenames[RC_SKELETON]);
+    CuAssertIntEquals(tc, co.level, sp_summonundead(&co));
+    CuAssertPtrNotNull(tc, us = u->next);
+    CuAssertPtrEquals(tc, rc, (race *)u_race(us));
+    co.level = 8;
+    CuAssertIntEquals(tc, co.level, sp_summonundead(&co));
+    CuAssertPtrNotNull(tc, us = us->next);
+    CuAssertPtrEquals(tc, rc, (race *)u_race(us));
+    /* levels 9-12: zombies */
+    rc = test_create_race(racenames[RC_ZOMBIE]);
+    co.level = 9;
+    CuAssertIntEquals(tc, co.level, sp_summonundead(&co));
+    CuAssertPtrNotNull(tc, us = us->next);
+    CuAssertPtrEquals(tc, rc, (race *)u_race(us));
+    co.level = 12;
+    CuAssertIntEquals(tc, co.level, sp_summonundead(&co));
+    CuAssertPtrNotNull(tc, us = us->next);
+    CuAssertPtrEquals(tc, rc, (race *)u_race(us));
+    /* levels 13+: ghouls */
+    rc = test_create_race(racenames[RC_GHOUL]);
+    co.level = 13;
+    CuAssertIntEquals(tc, co.level, sp_summonundead(&co));
+    CuAssertPtrNotNull(tc, us = us->next);
+    CuAssertPtrEquals(tc, rc, (race *)u_race(us));
+    co.level = 50;
+    CuAssertIntEquals(tc, co.level, sp_summonundead(&co));
+    CuAssertPtrNotNull(tc, us = us->next);
+    CuAssertPtrEquals(tc, rc, (race *)u_race(us));
+
+    test_teardown();
+}
+
+static void test_summonundead_limited(CuTest *tc) {
+    unit *u, *us;
+    region *r;
+    castorder co;
+    int level = 8; /* <=8: Skeletons */
+
+    test_setup();
+    test_create_race(racenames[RC_SKELETON]);
+    random_source_inject_constants(0.0, 45000);
+    deathcounts(r = test_create_plain(0, 0), 10); /* only 10 undead to find here */
+    u = test_create_unit(test_create_faction(), r);
+    test_create_castorder(&co, u, level, (float)level + 1.0f, 0, NULL);
+
+    CuAssertIntEquals(tc, co.level, sp_summonundead(&co));
+    CuAssertPtrNotNull(tc, us = u->next);
+    CuAssertIntEquals(tc, 10, us->number);
+    CuAssertIntEquals(tc, 0, deathcount(r));
     test_teardown();
 }
 
@@ -2554,6 +2642,8 @@ CuSuite *get_spells_suite(void)
     SUITE_ADD_TEST(suite, test_change_race);
     SUITE_ADD_TEST(suite, test_summonent);
     SUITE_ADD_TEST(suite, test_summonundead);
+    SUITE_ADD_TEST(suite, test_summonundead_races);
+    SUITE_ADD_TEST(suite, test_summonundead_limited);
     SUITE_ADD_TEST(suite, test_maelstrom);
     SUITE_ADD_TEST(suite, test_blessedharvest);
     SUITE_ADD_TEST(suite, test_kaelteschutz);
@@ -2597,6 +2687,7 @@ CuSuite *get_spells_suite(void)
     SUITE_ADD_TEST(suite, test_break_curse_too_weak);
     SUITE_ADD_TEST(suite, test_break_curse_resists);
     SUITE_ADD_TEST(suite, test_magicrunes);
+    SUITE_ADD_TEST(suite, test_puttorest);
 
     return suite;
 }
