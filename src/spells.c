@@ -3159,7 +3159,7 @@ int sp_summonundead(castorder * co)
     region *r = co_get_region(co);
     unit *mage = co_get_caster(co);
     int cast_level = co->level;
-    int force = (int)(co->force * 10);
+    double force = co->force * 10;
     const race *race = get_race(RC_SKELETON);
 
     if (!r->land) {
@@ -3172,7 +3172,7 @@ int sp_summonundead(castorder * co)
     dc = deathcount(r);
     if (dc <= 0) undead = 1;
     else if (undead > dc) undead = dc;
-
+    deathcounts(r, -undead);
     if (cast_level <= 8) {
         race = get_race(RC_SKELETON);
     }

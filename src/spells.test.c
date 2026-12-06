@@ -989,15 +989,18 @@ static void test_summonundead(CuTest *tc) {
     int level = 8; /* <=8: Skeletons */
 
     test_setup();
+    random_source_inject_constants(0.0, 45000);
     rc = test_create_race(racenames[RC_SKELETON]);
     deathcounts(r = test_create_plain(0, 0), 1000);
     u = test_create_unit(test_create_faction(), r);
     test_create_castorder(&co, u, level, (float)level + 1.0f, 0, NULL);
 
-    CuAssertIntEquals(tc, 8, sp_summonundead(&co));
+    CuAssertIntEquals(tc, co.level, sp_summonundead(&co));
     CuAssertPtrNotNull(tc, test_find_faction_message(u->faction, "summonundead_effect_1"));
     CuAssertPtrNotNull(tc, test_find_region_message(r, "summonundead_effect_2", NULL));
     CuAssertPtrNotNull(tc, us = u->next);
+    CuAssertIntEquals(tc, 92, us->number);
+    CuAssertIntEquals(tc, 1000 - us->number, deathcount(r));
     CuAssertPtrEquals(tc, u->faction, us->faction);
     CuAssertPtrEquals(tc, rc, (race *)u_race(us));
     for (sk = 0; sk != MAXSKILLS; ++sk) {
