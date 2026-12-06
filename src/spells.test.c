@@ -1016,6 +1016,50 @@ static void test_summonundead(CuTest *tc) {
     test_teardown();
 }
 
+static void test_summonundead_races(CuTest *tc) {
+    unit *u, *us;
+    region *r;
+    castorder co;
+    struct race *rc;
+
+    test_setup();
+    deathcounts(r = test_create_plain(0, 0), 1000);
+    u = test_create_unit(test_create_faction(), r);
+
+    /* levels 1-8: skeletons */
+    test_create_castorder(&co, u, 1, 10.0f, 0, NULL);
+    rc = test_create_race(racenames[RC_SKELETON]);
+    CuAssertIntEquals(tc, co.level, sp_summonundead(&co));
+    CuAssertPtrNotNull(tc, us = u->next);
+    CuAssertPtrEquals(tc, rc, (race *)u_race(us));
+    co.level = 8;
+    CuAssertIntEquals(tc, co.level, sp_summonundead(&co));
+    CuAssertPtrNotNull(tc, us = us->next);
+    CuAssertPtrEquals(tc, rc, (race *)u_race(us));
+    /* levels 9-12: zombies */
+    rc = test_create_race(racenames[RC_ZOMBIE]);
+    co.level = 9;
+    CuAssertIntEquals(tc, co.level, sp_summonundead(&co));
+    CuAssertPtrNotNull(tc, us = us->next);
+    CuAssertPtrEquals(tc, rc, (race *)u_race(us));
+    co.level = 12;
+    CuAssertIntEquals(tc, co.level, sp_summonundead(&co));
+    CuAssertPtrNotNull(tc, us = us->next);
+    CuAssertPtrEquals(tc, rc, (race *)u_race(us));
+    /* levels 13+: ghouls */
+    rc = test_create_race(racenames[RC_GHOUL]);
+    co.level = 13;
+    CuAssertIntEquals(tc, co.level, sp_summonundead(&co));
+    CuAssertPtrNotNull(tc, us = us->next);
+    CuAssertPtrEquals(tc, rc, (race *)u_race(us));
+    co.level = 50;
+    CuAssertIntEquals(tc, co.level, sp_summonundead(&co));
+    CuAssertPtrNotNull(tc, us = us->next);
+    CuAssertPtrEquals(tc, rc, (race *)u_race(us));
+
+    test_teardown();
+}
+
 static void test_summonundead_limited(CuTest *tc) {
     unit *u, *us;
     region *r;
@@ -2598,6 +2642,7 @@ CuSuite *get_spells_suite(void)
     SUITE_ADD_TEST(suite, test_change_race);
     SUITE_ADD_TEST(suite, test_summonent);
     SUITE_ADD_TEST(suite, test_summonundead);
+    SUITE_ADD_TEST(suite, test_summonundead_races);
     SUITE_ADD_TEST(suite, test_summonundead_limited);
     SUITE_ADD_TEST(suite, test_maelstrom);
     SUITE_ADD_TEST(suite, test_blessedharvest);
