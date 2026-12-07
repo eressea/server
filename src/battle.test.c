@@ -1601,26 +1601,38 @@ static void test_fumbleshield(CuTest *tc) {
 static void test_fleechance(CuTest *tc)
 {
     unit *u1, *u2;
+    troop t1 = { NULL, 0 }, t2 = { NULL, 0 };
     race *rc_halfling, *rc_human;
     region *r;
+    side *s;
+    battle *b;
+
     test_setup();
     rc_halfling = test_create_race(racenames[RC_HALFLING]);
     rc_human = test_create_race(racenames[RC_HUMAN]);
     do_battles(); /* this initializes the rules from config */
     u1 = test_create_unit(test_create_faction_ex(rc_human, NULL), r = test_create_plain(0, 0));
     u2 = test_create_unit(test_create_faction_ex(rc_halfling, NULL), r);
-    CuAssertIntEquals(tc, 25, fleechance(u1));
-    CuAssertIntEquals(tc, 50, fleechance(u2));
+    b = make_battle(r);
+    s = make_side(b, u1->faction, NULL, 0, NULL);
+    t1.fighter = make_fighter(b, u1, s, true);
+    s = make_side(b, u2->faction, NULL, 0, NULL);
+    t2.fighter = make_fighter(b, u2, s, true);
+    CuAssertIntEquals(tc, 25, fleechance(t1));
+    CuAssertIntEquals(tc, 50, fleechance(t2));
+    t1.fighter->person->flags |= FL_PANICED;
+    CuAssertIntEquals(tc, 25 + EFFECT_PANIC_SPELL, fleechance(t1));
+    t1.fighter->person->flags &= ~FL_PANICED;
     set_level(u1, SK_STEALTH, 4);
-    CuAssertIntEquals(tc, 45, fleechance(u1));
+    CuAssertIntEquals(tc, 45, fleechance(t1));
     set_level(u2, SK_STEALTH, 4);
-    CuAssertIntEquals(tc, 70, fleechance(u2));
+    CuAssertIntEquals(tc, 70, fleechance(t2));
     set_level(u1, SK_STEALTH, 12);
-    CuAssertIntEquals(tc, 75, fleechance(u1));
+    CuAssertIntEquals(tc, 75, fleechance(t1));
     set_level(u2, SK_STEALTH, 6);
-    CuAssertIntEquals(tc, 80, fleechance(u2));
+    CuAssertIntEquals(tc, 80, fleechance(t2));
     set_level(u2, SK_STEALTH, 10);
-    CuAssertIntEquals(tc, 90, fleechance(u2));
+    CuAssertIntEquals(tc, 90, fleechance(t2));
 
     test_teardown();
 }

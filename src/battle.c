@@ -86,14 +86,13 @@ typedef enum combatmagic {
 #define MAXSPELLRANGE 7
 
 #define ROW_FACTOR 3            /* factor for combat row advancement rule */
-#define EFFECT_PANIC_SPELL 25
 #define TROLL_REGENERATION 0.10
 
 /* Nach dem alten System: */
 static int missile_range[2] = { FIGHT_ROW, BEHIND_ROW };
 static int melee_range[2] = { FIGHT_ROW, FIGHT_ROW };
 
-const troop no_troop = { 0, 0 };
+const troop no_troop = { NULL, 0 };
 
 #define FORMULA_ORIG 0
 #define FORMULA_NEW 1
@@ -2384,14 +2383,18 @@ static int horse_fleeing_bonus(const unit * u)
     return 0;
 }
 
-int fleechance(const unit * u)
+int fleechance(const troop dt)
 {
+    const unit *u = dt.fighter->unit;
     int p = flee_chance_base;              /* Fluchtwahrscheinlichkeit in % */
     /* Einheit u versucht, dem Getuemmel zu entkommen */
 
     p += (effskill(u, SK_STEALTH, NULL) * flee_chance_skill_bonus);
     p += horse_fleeing_bonus(u);
 
+    if (dt.fighter->person[dt.index].flags & FL_PANICED) {
+        p += EFFECT_PANIC_SPELL;
+    }
     if (u_race(u) == get_race(RC_HALFLING)) {
         p += flee_chance_base;
         if (p > flee_chance_max_halfling) {
@@ -3779,14 +3782,8 @@ static void flee(const troop dt)
 {
     fighter *fig = dt.fighter;
     unit *u = fig->unit;
-    int fchance = fleechance(u);
+    int fchance = fleechance(dt);
 
-    if (fig->person[dt.index].flags & FL_PANICED) {
-        fchance += EFFECT_PANIC_SPELL;
-    }
-    if (fchance > flee_chance_max_percent) {
-        fchance = flee_chance_max_percent;
-    }
     if (rng_int() % 100 < fchance) {
         fig->run.hp += fig->person[dt.index].hp;
         ++fig->run.number;
