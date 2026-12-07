@@ -258,3 +258,5 @@ void structural_damage(troop td, int damage_abs, int changce_pct);
 
 void set_relation(struct side *as, const struct side *ds, relation_value_t mask);
 relation_value_t get_relation(const struct side *as, const struct side *ds);
+
+int fleechance(const struct unit *u);

@@ -1598,6 +1598,33 @@ static void test_fumbleshield(CuTest *tc) {
     test_teardown();
 }
 
+static void test_fleechance(CuTest *tc)
+{
+    unit *u1, *u2;
+    race *rc_halfling, *rc_human;
+    region *r;
+    test_setup();
+    rc_halfling = test_create_race(racenames[RC_HALFLING]);
+    rc_human = test_create_race(racenames[RC_HUMAN]);
+    do_battles(); /* this initializes the rules from config */
+    u1 = test_create_unit(test_create_faction_ex(rc_human, NULL), r = test_create_plain(0, 0));
+    u2 = test_create_unit(test_create_faction_ex(rc_halfling, NULL), r);
+    CuAssertIntEquals(tc, 25, fleechance(u1));
+    CuAssertIntEquals(tc, 50, fleechance(u2));
+    set_level(u1, SK_STEALTH, 4);
+    CuAssertIntEquals(tc, 45, fleechance(u1));
+    set_level(u2, SK_STEALTH, 4);
+    CuAssertIntEquals(tc, 70, fleechance(u2));
+    set_level(u1, SK_STEALTH, 12);
+    CuAssertIntEquals(tc, 75, fleechance(u1));
+    set_level(u2, SK_STEALTH, 6);
+    CuAssertIntEquals(tc, 80, fleechance(u2));
+    set_level(u2, SK_STEALTH, 10);
+    CuAssertIntEquals(tc, 90, fleechance(u2));
+
+    test_teardown();
+}
+
 CuSuite *get_battle_suite(void)
 {
     CuSuite *suite = CuSuiteNew();
@@ -1639,5 +1666,6 @@ CuSuite *get_battle_suite(void)
     SUITE_ADD_TEST(suite, test_get_unitrow);
     SUITE_ADD_TEST(suite, test_combat_rosthauch);
     SUITE_ADD_TEST(suite, test_fumbleshield);
+    SUITE_ADD_TEST(suite, test_fleechance);
     return suite;
 }

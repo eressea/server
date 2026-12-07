@@ -111,6 +111,7 @@ static int rule_damage;
 static int rule_loot;
 static double loot_divisor;
 static int flee_chance_max_percent;
+static int flee_chance_max_halfling;
 static int flee_chance_base;
 static int flee_chance_skill_bonus;
 static int skill_formula;
@@ -133,8 +134,9 @@ static void init_rules(void)
     it_mistletoe = it_find("mistletoe");
 
     flee_chance_skill_bonus = config_get_int("rules.combat.flee_chance_bonus", 5);
-    flee_chance_base = config_get_int("rules.combat.flee_chance_base", 20);
-    flee_chance_max_percent = config_get_int("rules.combat.flee_chance_limit", 90);
+    flee_chance_base = config_get_int("rules.combat.flee_chance_base", 25);
+    flee_chance_max_percent = config_get_int("rules.combat.flee_chance_limit", 75);
+    flee_chance_max_halfling = config_get_int("rules.combat.flee_chance_halfling_limit", 90);
     rule_nat_armor = config_get_int("rules.combat.nat_armor", 0);
     rule_tactics_formula = config_get_int("rules.tactics.formula", 0);
     rule_goblin_bonus = config_get_int("rules.combat.goblinbonus", 10);
@@ -2382,7 +2384,7 @@ static int horse_fleeing_bonus(const unit * u)
     return 0;
 }
 
-static int fleechance(unit * u)
+int fleechance(const unit * u)
 {
     int p = flee_chance_base;              /* Fluchtwahrscheinlichkeit in % */
     /* Einheit u versucht, dem Getuemmel zu entkommen */
@@ -2392,6 +2394,11 @@ static int fleechance(unit * u)
 
     if (u_race(u) == get_race(RC_HALFLING)) {
         p += flee_chance_base;
+        if (p > flee_chance_max_halfling) {
+            p = flee_chance_max_halfling;
+        }
+    }
+    else {
         if (p > flee_chance_max_percent) {
             p = flee_chance_max_percent;
         }
