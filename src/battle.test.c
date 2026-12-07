@@ -1666,6 +1666,19 @@ static void test_fleechance(CuTest *tc)
     test_teardown();
 }
 
+static void test_side_abbrev(CuTest *tc)
+{
+    faction *f, *sf;
+    side *s;
+    test_setup();
+    f = test_create_faction();
+    s = make_side(NULL, test_create_faction(), NULL, 0, NULL);
+    CuAssertStrEquals(tc, itoa36(s->faction->no), side_abbrev(s, f));
+    s->stealthfaction = sf = test_create_faction();
+    CuAssertStrEquals(tc, itoa36(sf->no), side_abbrev(s, f));
+    CuAssertStrEquals(tc, itoa36(s->faction->no), side_abbrev(s, s->faction));
+    test_teardown();
+}
 CuSuite *get_battle_suite(void)
 {
     CuSuite *suite = CuSuiteNew();
@@ -1708,5 +1721,6 @@ CuSuite *get_battle_suite(void)
     SUITE_ADD_TEST(suite, test_combat_rosthauch);
     SUITE_ADD_TEST(suite, test_fumbleshield);
     SUITE_ADD_TEST(suite, test_fleechance);
+    SUITE_ADD_TEST(suite, test_side_abbrev);
     return suite;
 }
