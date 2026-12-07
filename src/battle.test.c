@@ -1612,6 +1612,7 @@ static void test_fleechance(CuTest *tc)
     rc_human = test_create_race(racenames[RC_HUMAN]);
     do_battles(); /* this initializes the rules from config */
     u1 = test_create_unit(test_create_faction_ex(rc_human, NULL), r = test_create_plain(0, 0));
+    scale_number(u1, 2);
     u2 = test_create_unit(test_create_faction_ex(rc_halfling, NULL), r);
     b = make_battle(r);
     s = make_side(b, u1->faction, NULL, 0, NULL);
@@ -1628,13 +1629,24 @@ static void test_fleechance(CuTest *tc)
     t1.fighter->horses = 1;
     t1.fighter->elvenhorses = 1;
     CuAssertIntEquals(tc, 35, fleechance(t1));
+    t1.index = 1;
+    CuAssertIntEquals(tc, 35, fleechance(t1));
+    t1.fighter->elvenhorses = 0;
+    CuAssertIntEquals(tc, 25, fleechance(t1));
+
     /* unicorn requires skill 5 for full effect */
+    t1.fighter->horses = 0;
+    t1.fighter->elvenhorses = 1;
     set_level(u1, SK_RIDING, 2);
+    t1.index = 0;
     CuAssertIntEquals(tc, 45, fleechance(t1));
     set_level(u1, SK_RIDING, 4);
     CuAssertIntEquals(tc, 45, fleechance(t1));
     set_level(u1, SK_RIDING, 5);
     CuAssertIntEquals(tc, 55, fleechance(t1));
+    t1.index = 1;
+    CuAssertIntEquals(tc, 25, fleechance(t1));
+    t1.index = 0;
     set_level(u1, SK_RIDING, 0);
     /* TODO: chargers require an item */
     t1.fighter->horses = 0;
