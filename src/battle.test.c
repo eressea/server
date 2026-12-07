@@ -1637,6 +1637,8 @@ static void test_fleechance(CuTest *tc)
     CuAssertIntEquals(tc, 55, fleechance(t1));
     set_level(u1, SK_RIDING, 0);
     /* TODO: chargers require an item */
+    t1.fighter->horses = 0;
+    t1.fighter->elvenhorses = 0;
 
     set_level(u1, SK_STEALTH, 4);
     CuAssertIntEquals(tc, 45, fleechance(t1));
