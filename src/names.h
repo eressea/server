@@ -9,7 +9,6 @@ extern "C" {
 
     struct unit;
     void register_names(void);
-    const char *abkz(const char *s, char *buf, size_t size, size_t maxchars);
 
 #ifdef __cplusplus
 }
