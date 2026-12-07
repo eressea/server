@@ -168,7 +168,7 @@ static int army_index(const side * s)
     return s->index;
 }
 
-static const struct faction *visible_side_faction(const struct side *s, const struct faction *f)
+const struct faction *visible_side_faction(const struct side *s, const struct faction *f)
 {
     if (f == s->faction || s->stealthfaction == NULL) {
         return s->faction;

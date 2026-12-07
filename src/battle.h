@@ -265,3 +265,5 @@ relation_value_t get_relation(const struct side *as, const struct side *ds);
 
 int fleechance(const troop t);
 const char *side_abbrev(const struct side *s, const struct faction *f);
+const struct faction *visible_side_faction(const struct side *s, const struct faction *f);
+
