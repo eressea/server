@@ -1623,6 +1623,21 @@ static void test_fleechance(CuTest *tc)
     t1.fighter->person->flags |= FL_PANICED;
     CuAssertIntEquals(tc, 25 + EFFECT_PANIC_SPELL, fleechance(t1));
     t1.fighter->person->flags &= ~FL_PANICED;
+
+    /* horse bonus requires no riding skill */
+    t1.fighter->horses = 1;
+    t1.fighter->elvenhorses = 1;
+    CuAssertIntEquals(tc, 35, fleechance(t1));
+    /* unicorn requires skill 5 for full effect */
+    set_level(u1, SK_RIDING, 2);
+    CuAssertIntEquals(tc, 45, fleechance(t1));
+    set_level(u1, SK_RIDING, 4);
+    CuAssertIntEquals(tc, 45, fleechance(t1));
+    set_level(u1, SK_RIDING, 5);
+    CuAssertIntEquals(tc, 55, fleechance(t1));
+    set_level(u1, SK_RIDING, 0);
+    /* TODO: chargers require an item */
+
     set_level(u1, SK_STEALTH, 4);
     CuAssertIntEquals(tc, 45, fleechance(t1));
     set_level(u2, SK_STEALTH, 4);

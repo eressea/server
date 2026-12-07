@@ -2352,33 +2352,23 @@ static void add_tactics(tactics * ta, fighter * fig, int value)
     ta->value = value;
 }
 
-static int horse_fleeing_bonus(const unit * u)
+static int horse_fleeing_bonus(const troop dt)
 {
-    const item_type *it_horse, *it_elvenhorse, *it_charger;
-    int n1 = 0, n2 = 0, n3 = 0;
-    item *itm;
+    const unit *u = dt.fighter->unit;
+    const item_type *it_charger;
+    int n1 = dt.fighter->horses, n2 = 0, n3 = dt.fighter->elvenhorses;
     int skl = effskill(u, SK_RIDING, NULL);
     const resource_type *rtype;
 
-    it_horse = ((rtype = get_resourcetype(R_HORSE)) != NULL) ? rtype->itype : 0;
-    it_elvenhorse = ((rtype = get_resourcetype(R_UNICORN)) != NULL) ? rtype->itype : 0;
     it_charger = ((rtype = get_resourcetype(R_CHARGER)) != NULL) ? rtype->itype : 0;
-
-    for (itm = u->items; itm; itm = itm->next) {
-        if (itm->type->flags & ITF_ANIMAL) {
-            if (itm->type == it_elvenhorse)
-                n3 += itm->number;
-            else if (itm->type == it_charger)
-                n2 += itm->number;
-            else if (itm->type == it_horse)
-                n1 += itm->number;
-        }
+    if (it_charger) {
+        n2 = get_item(u, it_charger);
     }
-    if (skl >= 5 && n3 >= u->number)
+    if (skl >= 5 && n3 > dt.index)
         return 30;
-    if (skl >= 2 && n2 + n3 >= u->number)
+    if (skl >= 2 && n2 + n3 > dt.index)
         return 20;
-    if (n1 + n2 + n3 >= u->number)
+    if (n1 + n2 + n3 > dt.index)
         return 10;
     return 0;
 }
@@ -2390,7 +2380,7 @@ int fleechance(const troop dt)
     /* Einheit u versucht, dem Getuemmel zu entkommen */
 
     p += (effskill(u, SK_STEALTH, NULL) * flee_chance_skill_bonus);
-    p += horse_fleeing_bonus(u);
+    p += horse_fleeing_bonus(dt);
 
     if (dt.fighter->person[dt.index].flags & FL_PANICED) {
         p += EFFECT_PANIC_SPELL;
