@@ -168,7 +168,7 @@ static int army_index(const side * s)
     return s->index;
 }
 
-static const struct faction *visible_side_faction(const struct side *s, const struct faction *f)
+const struct faction *visible_side_faction(const struct side *s, const struct faction *f)
 {
     if (f == s->faction || s->stealthfaction == NULL) {
         return s->faction;
@@ -190,7 +190,7 @@ const char *sidename(const struct side *s, const struct faction *f)
     return sidename_buf[bufno++];
 }
 
-static const char *sideabkz(side * s, bool truename)
+static const char *sideabkz(const side * s, bool truename)
 {
     static char sideabkz_buf[8];  /* STATIC_RESULT: used for return, not across calls */
     const faction *f = (s->stealthfaction
@@ -2402,46 +2402,48 @@ int fleechance(const troop dt)
 /** add a new army to the conflict.
  * beware: armies need to be added _at the beginning_ of the list because
  * otherwise join_allies() will get into trouble */
-side *make_side(battle * b, const faction * f, const group * g,
+side *make_side(battle * b, faction * f, const group * g,
     unsigned int flags, const faction * stealthfaction)
 {
-    size_t si = arraddnindex(b->sides, 1);
-    side* s1 = calloc(1, sizeof(side));
-    size_t bi;
+    side *s = calloc(1, sizeof(side));
+    if (!s) abort();
+    if (b) {
+        size_t si = arraddnindex(b->sides, 1);
+        size_t bi;
 
-    assert(s1);
-    b->sides[si] = s1;
+        assert(s);
+        b->sides[si] = s;
 
-    if (fval(b->region->terrain, SEA_REGION)) {
-        /* every fight in an ocean is short */
-        flags |= SIDE_HASGUARDS;
-    }
-    else {
-        unit *u;
-        for (u = b->region->units; u; u = u->next) {
-            if (is_guard(u)) {
-                if (alliedunit(u, f, HELP_GUARD)) {
-                    flags |= SIDE_HASGUARDS;
-                    break;
+        if (fval(b->region->terrain, SEA_REGION)) {
+            /* every fight in an ocean is short */
+            flags |= SIDE_HASGUARDS;
+        }
+        else {
+            unit *u;
+            for (u = b->region->units; u; u = u->next) {
+                if (is_guard(u)) {
+                    if (alliedunit(u, f, HELP_GUARD)) {
+                        flags |= SIDE_HASGUARDS;
+                        break;
+                    }
                 }
             }
         }
-    }
+        for (bi = arrlen(b->factions); bi != 0; --bi) {
+            faction *bf = b->factions[bi - 1];
 
-    s1->battle = b;
-    s1->group = g;
-    s1->flags = flags;
-    s1->stealthfaction = stealthfaction;
-    for (bi = arrlen(b->factions); bi != 0; --bi) {
-        faction *bf = b->factions[bi - 1];
-
-        if (bf == f) {
-            s1->faction = bf;
-            s1->index = (unsigned int)si;
-            break;
+            if (bf == f) {
+                s->index = (unsigned int)si;
+                break;
+            }
         }
     }
-    return s1;
+    s->faction = f;
+    s->battle = b;
+    s->group = g;
+    s->flags = flags;
+    s->stealthfaction = stealthfaction;
+    return s;
 }
 
 troop select_ally(fighter * af, int minrow, int maxrow, int allytype)
@@ -3062,6 +3064,12 @@ void init_tactics(battle* b)
     }
 }
 
+const char *side_abbrev(const side *s, const faction *f)
+{
+    bool see_stealth = (visible_side_faction(s, f) == s->faction);
+    return seematrix(f, s) ? sideabkz(s, see_stealth) : "-?-";
+}
+
 static void print_stats(battle * b)
 {
     size_t si, sl = arrlen(b->sides);
@@ -3074,7 +3082,7 @@ static void print_stats(battle * b)
             faction *f = b->factions[bi - 1];
             static char buf[1024];
             char *bufp = buf;
-            size_t rsize, size = sizeof(buf);
+            size_t size = sizeof(buf);
             int komma = 0;
             const char *loc_army, *header;
             message* msg;
@@ -3090,9 +3098,8 @@ static void print_stats(battle * b)
             for (se = 0; se != sl; ++se) {
                 side *s2 = b->sides[se];
                 if (enemy(s2, s)) {
-                    bool see_stealth = (visible_side_faction(s, f) == s->faction);
-                    const char *abbrev = seematrix(f, s2) ? sideabkz(s2, see_stealth) : "-?-";
-                    rsize = slprintf(bufp, size, "%s %s %d (%s)",
+                    const char *abbrev = side_abbrev(s2, f);
+                    size_t rsize = slprintf(bufp, size, "%s %s %d (%s)",
                         komma++ ? "," : (const char *)header, loc_army, army_index(s2),
                         abbrev);
                     if (rsize > size)
@@ -3113,9 +3120,8 @@ static void print_stats(battle * b)
             for (se = 0; se != sl; ++se) {
                 side *s2 = b->sides[se];
                 if (s2 != s && friendly(s2, s)) {
-                    bool see_stealth = (visible_side_faction(s, f) == s->faction);
-                    const char *abbrev = seematrix(f, s2) ? sideabkz(s2, see_stealth) : "-?-";
-                    rsize = slprintf(bufp, size, "%s %s %d(%s)",
+                    const char *abbrev = side_abbrev(s2, f);
+                    size_t rsize = slprintf(bufp, size, "%s %s %d(%s)",
                         komma++ ? "," : (const char *)header, loc_army, army_index(s2),
                         abbrev);
                     if (rsize > size)
@@ -3135,10 +3141,9 @@ static void print_stats(battle * b)
             for (se = 0; se != sl; ++se) {
                 side *s2 = b->sides[se];
                 if (get_relation(s, s2) & E_ATTACKING) {
-                    bool see_stealth = (visible_side_faction(s, f) == s->faction);
-                    const char *abbrev = seematrix(f, s2) ? sideabkz(s2, see_stealth) : "-?-";
-                    rsize =
-                        slprintf(bufp, size, "%s %s %d(%s)",
+                    const char *abbrev = side_abbrev(s2, f);
+                    size_t rsize =
+                        slprintf(bufp, size, "%s %s %d (%s)",
                             komma++ ? "," : (const char *)header, loc_army, army_index(s2),
                             abbrev);
                     if (rsize > size)
@@ -3599,7 +3604,7 @@ static int battle_report(battle * b)
     fflush(stdout);
 
     for (bi = arrlen(b->factions); bi != 0; --bi) {
-        faction *fac = b->factions[bi - 1];
+        faction *f = b->factions[bi - 1];
         gbString str = gb_make_string_length(NULL, 0);
         message *m;
         size_t si;
@@ -3609,7 +3614,7 @@ static int battle_report(battle * b)
             m = msg_message("para_lineup_battle", "turn", b->turn);
         else
             m = msg_message("para_after_battle", "");
-        battle_message_faction(b, fac, m);
+        battle_message_faction(b, f, m);
         msg_release(m);
 
         for (si = 0; si != sl; ++si) {
@@ -3617,9 +3622,8 @@ static int battle_report(battle * b)
             if (s->alive) {
                 int r, k = 0, *alive = get_alive(s);
                 int l = FIGHT_ROW;
-                bool see_stealth = (visible_side_faction(s, fac) == s->faction);
-                const char *abbrev = seematrix(fac, s) ? sideabkz(s, see_stealth) : "-?-";
-                const char *loc_army = LOC(fac->locale, "battle_army");
+                const char *abbrev = side_abbrev(s, f);
+                const char *loc_army = LOC(f->locale, "battle_army");
                 char buffer[32];
 
                 if (komma) {
@@ -3650,7 +3654,7 @@ static int battle_report(battle * b)
                 komma = true;
             }
         }
-        fbattlerecord(b, fac, str);
+        fbattlerecord(b, f, str);
         gb_free_string(str);
     }
     return cont;

@@ -11,11 +11,12 @@
 #include "spells/buildingcurse.h"
 #include "spells/combatspells.h"
 
-#include "kernel/config.h"
+#include "kernel/ally.h"
 #include "kernel/build.h"          // for construction, requirement
 #include "kernel/building.h"
-#include "kernel/faction.h"
+#include "kernel/config.h"
 #include "kernel/curse.h"
+#include "kernel/faction.h"
 #include "kernel/group.h"
 #include "kernel/item.h"
 #include "kernel/order.h"
@@ -1666,6 +1667,46 @@ static void test_fleechance(CuTest *tc)
     test_teardown();
 }
 
+static void test_side_abbrev(CuTest *tc)
+{
+    faction *f, *sf;
+    side *s;
+    test_setup();
+    f = test_create_faction();
+    s = make_side(NULL, test_create_faction(), NULL, 0, NULL);
+    CuAssertStrEquals(tc, itoa36(s->faction->no), side_abbrev(s, f));
+    s->stealthfaction = sf = test_create_faction();
+    CuAssertStrEquals(tc, itoa36(sf->no), side_abbrev(s, f));
+    CuAssertStrEquals(tc, itoa36(s->faction->no), side_abbrev(s, s->faction));
+    test_teardown();
+}
+
+static void test_visible_side_faction(CuTest *tc)
+{
+    faction *f, *sf;
+    side *s;
+    group *g;
+    test_setup();
+    f = test_create_faction();
+    s = make_side(NULL, sf = test_create_faction(), NULL, 0, NULL);
+    CuAssertPtrEquals(tc, sf, (struct faction *)visible_side_faction(s, f));
+    s->stealthfaction = test_create_faction();
+    CuAssertPtrEquals(tc, (faction *)s->stealthfaction, (faction *)visible_side_faction(s, f));
+
+    s->group = g = create_group(sf, "honks", 1);
+    ally_set(&g->allies, f, HELP_FSTEALTH);
+    CuAssertPtrEquals(tc, sf, (struct faction *)visible_side_faction(s, f));
+    s->group = NULL;
+
+    ally_set(&sf->allies, f, HELP_FSTEALTH);
+    CuAssertPtrEquals(tc, sf, (struct faction *)visible_side_faction(s, f));
+    ally_set(&sf->allies, f, 0);
+
+    s->faction = f;
+    CuAssertPtrEquals(tc, f, (struct faction *)visible_side_faction(s, f));
+    test_teardown();
+}
+
 CuSuite *get_battle_suite(void)
 {
     CuSuite *suite = CuSuiteNew();
@@ -1708,5 +1749,7 @@ CuSuite *get_battle_suite(void)
     SUITE_ADD_TEST(suite, test_combat_rosthauch);
     SUITE_ADD_TEST(suite, test_fumbleshield);
     SUITE_ADD_TEST(suite, test_fleechance);
+    SUITE_ADD_TEST(suite, test_side_abbrev);
+    SUITE_ADD_TEST(suite, test_visible_side_faction);
     return suite;
 }

@@ -207,10 +207,10 @@ troop select_ally(struct fighter* af, int minrow, int maxrow,
 int get_tactics(const struct side* as, const struct side* ds);
 
 int natural_armor(struct unit* u);
-const struct armor_type* select_armor(struct troop t, bool shield);
-const struct weapon* select_weapon(const struct troop t, bool attacking, bool ismissile);
+const struct armor_type* select_armor(troop t, bool shield);
+const struct weapon* select_weapon(const troop t, bool attacking, bool ismissile);
 int calculate_armor(troop dt, const struct weapon_type* dwtype, const struct weapon_type* awtype, const struct armor_type* armor, const struct armor_type* shield, bool magic);
-int apply_resistance(int damage, struct troop dt, const struct weapon_type* dwtype, const struct armor_type* armor, const struct armor_type* shield, bool magic);
+int apply_resistance(int damage, troop dt, const struct weapon_type* dwtype, const struct armor_type* armor, const struct armor_type* shield, bool magic);
 bool terminate(troop dt, troop at, int type, const char* damage,
     bool missile);
 void battle_add_effect(fighter *af, int typ, int effect, int duration);
@@ -245,7 +245,7 @@ void init_tactics(struct battle* b);
 struct fighter* make_fighter(struct battle* b, struct unit* u,
     struct side* s, bool attack);
 bool join_battle(struct battle* b, struct unit* u, bool attack, struct fighter** cp);
-struct side* make_side(struct battle* b, const struct faction* f,
+struct side* make_side(struct battle* b, struct faction* f,
     const struct group* g, unsigned int flags,
     const struct faction* stealthfaction);
 int skilldiff(troop at, troop dt, int dist);
@@ -264,3 +264,6 @@ void set_relation(struct side *as, const struct side *ds, relation_value_t mask)
 relation_value_t get_relation(const struct side *as, const struct side *ds);
 
 int fleechance(const troop t);
+const char *side_abbrev(const struct side *s, const struct faction *f);
+const struct faction *visible_side_faction(const struct side *s, const struct faction *f);
+
