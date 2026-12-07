@@ -86,14 +86,13 @@ typedef enum combatmagic {
 #define MAXSPELLRANGE 7
 
 #define ROW_FACTOR 3            /* factor for combat row advancement rule */
-#define EFFECT_PANIC_SPELL 25
 #define TROLL_REGENERATION 0.10
 
 /* Nach dem alten System: */
 static int missile_range[2] = { FIGHT_ROW, BEHIND_ROW };
 static int melee_range[2] = { FIGHT_ROW, FIGHT_ROW };
 
-const troop no_troop = { 0, 0 };
+const troop no_troop = { NULL, 0 };
 
 #define FORMULA_ORIG 0
 #define FORMULA_NEW 1
@@ -111,6 +110,7 @@ static int rule_damage;
 static int rule_loot;
 static double loot_divisor;
 static int flee_chance_max_percent;
+static int flee_chance_max_halfling;
 static int flee_chance_base;
 static int flee_chance_skill_bonus;
 static int skill_formula;
@@ -133,8 +133,9 @@ static void init_rules(void)
     it_mistletoe = it_find("mistletoe");
 
     flee_chance_skill_bonus = config_get_int("rules.combat.flee_chance_bonus", 5);
-    flee_chance_base = config_get_int("rules.combat.flee_chance_base", 20);
-    flee_chance_max_percent = config_get_int("rules.combat.flee_chance_limit", 90);
+    flee_chance_base = config_get_int("rules.combat.flee_chance_base", 25);
+    flee_chance_max_percent = config_get_int("rules.combat.flee_chance_limit", 75);
+    flee_chance_max_halfling = config_get_int("rules.combat.flee_chance_halfling_limit", 90);
     rule_nat_armor = config_get_int("rules.combat.nat_armor", 0);
     rule_tactics_formula = config_get_int("rules.tactics.formula", 0);
     rule_goblin_bonus = config_get_int("rules.combat.goblinbonus", 10);
@@ -2351,47 +2352,46 @@ static void add_tactics(tactics * ta, fighter * fig, int value)
     ta->value = value;
 }
 
-static int horse_fleeing_bonus(const unit * u)
+static int horse_fleeing_bonus(const troop dt)
 {
-    const item_type *it_horse, *it_elvenhorse, *it_charger;
-    int n1 = 0, n2 = 0, n3 = 0;
-    item *itm;
+    const unit *u = dt.fighter->unit;
+    const item_type *it_charger;
+    int n1 = dt.fighter->horses, n2 = 0, n3 = dt.fighter->elvenhorses;
     int skl = effskill(u, SK_RIDING, NULL);
     const resource_type *rtype;
 
-    it_horse = ((rtype = get_resourcetype(R_HORSE)) != NULL) ? rtype->itype : 0;
-    it_elvenhorse = ((rtype = get_resourcetype(R_UNICORN)) != NULL) ? rtype->itype : 0;
     it_charger = ((rtype = get_resourcetype(R_CHARGER)) != NULL) ? rtype->itype : 0;
-
-    for (itm = u->items; itm; itm = itm->next) {
-        if (itm->type->flags & ITF_ANIMAL) {
-            if (itm->type == it_elvenhorse)
-                n3 += itm->number;
-            else if (itm->type == it_charger)
-                n2 += itm->number;
-            else if (itm->type == it_horse)
-                n1 += itm->number;
-        }
+    if (it_charger) {
+        n2 = get_item(u, it_charger);
     }
-    if (skl >= 5 && n3 >= u->number)
+    if (skl >= 5 && n3 > dt.index)
         return 30;
-    if (skl >= 2 && n2 + n3 >= u->number)
+    if (skl >= 2 && n2 + n3 > dt.index)
         return 20;
-    if (n1 + n2 + n3 >= u->number)
+    if (n1 + n2 + n3 > dt.index)
         return 10;
     return 0;
 }
 
-static int fleechance(unit * u)
+int fleechance(const troop dt)
 {
+    const unit *u = dt.fighter->unit;
     int p = flee_chance_base;              /* Fluchtwahrscheinlichkeit in % */
     /* Einheit u versucht, dem Getuemmel zu entkommen */
 
     p += (effskill(u, SK_STEALTH, NULL) * flee_chance_skill_bonus);
-    p += horse_fleeing_bonus(u);
+    p += horse_fleeing_bonus(dt);
 
+    if (dt.fighter->person[dt.index].flags & FL_PANICED) {
+        p += EFFECT_PANIC_SPELL;
+    }
     if (u_race(u) == get_race(RC_HALFLING)) {
         p += flee_chance_base;
+        if (p > flee_chance_max_halfling) {
+            p = flee_chance_max_halfling;
+        }
+    }
+    else {
         if (p > flee_chance_max_percent) {
             p = flee_chance_max_percent;
         }
@@ -3772,14 +3772,8 @@ static void flee(const troop dt)
 {
     fighter *fig = dt.fighter;
     unit *u = fig->unit;
-    int fchance = fleechance(u);
+    int fchance = fleechance(dt);
 
-    if (fig->person[dt.index].flags & FL_PANICED) {
-        fchance += EFFECT_PANIC_SPELL;
-    }
-    if (fchance > flee_chance_max_percent) {
-        fchance = flee_chance_max_percent;
-    }
     if (rng_int() % 100 < fchance) {
         fig->run.hp += fig->person[dt.index].hp;
         ++fig->run.number;

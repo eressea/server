@@ -37,6 +37,8 @@ union variant;
 #define FL_HIT        64      /* the person at attacked */
 #define FL_HEALING_USED 128   /* has used a healing potion */
 
+#define EFFECT_PANIC_SPELL 25
+
 typedef struct tactics {
     struct fighter** fighters;
     int value;
@@ -118,6 +120,19 @@ typedef struct armor {
 #define FIG_ATTACKER   1<<0
 #define FIG_NOLOOT     1<<1
 
+typedef struct person {
+    int hp;                   /* Trefferpunkte der Personen */
+    int flags;
+    int attack;  /* weapon skill bonus for attacker */
+    int defense; /* weapon skill bonus for defender */
+    char damage;  /* bonus damage for melee attacks (e.g. troll belt) */
+    unsigned char speed;
+    unsigned char reload;
+    unsigned char last_action;
+    const struct weapon *missile;   /* missile weapon */
+    const struct weapon *melee;     /* melee weapon */
+} person;
+
 typedef struct fighter {
     struct fighter* next;
     struct side* side;
@@ -141,18 +156,7 @@ typedef struct fighter {
         int attacks;
         int kills;
     } special;
-    struct person {
-        int hp;                   /* Trefferpunkte der Personen */
-        int flags;
-        int attack;  /* weapon skill bonus for attacker */
-        int defense; /* weapon skill bonus for defender */
-        char damage;  /* bonus damage for melee attacks (e.g. troll belt) */
-        unsigned char speed;
-        unsigned char reload;
-        unsigned char last_action;
-        const struct weapon* missile;   /* missile weapon */
-        const struct weapon* melee;     /* melee weapon */
-    } *person;
+    struct person *person;
     unsigned int flags;
     struct {
         int number;               /* number of people who fled */
@@ -258,3 +262,5 @@ void structural_damage(troop td, int damage_abs, int changce_pct);
 
 void set_relation(struct side *as, const struct side *ds, relation_value_t mask);
 relation_value_t get_relation(const struct side *as, const struct side *ds);
+
+int fleechance(const troop t);
