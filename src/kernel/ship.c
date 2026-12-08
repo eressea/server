@@ -613,8 +613,8 @@ const char *ship_getname(const ship * sh)
 }
 
 int ship_damage_percent(const ship *sh) {
-    /* Schaden muss granularer sein als Gr��e, deshalb ist er skaliert
-     * DAMAGE_SCALE ist der Faktor zwischen 1 Schadenspunkt und 1 Gr��enpunkt.
+    /* Schaden muss granularer sein als Größe, deshalb ist er skaliert
+     * DAMAGE_SCALE ist der Faktor zwischen 1 Schadenspunkt und 1 Größenpunkt.
      */
     if (sh->damage > 0) {
         double d = (sh->damage * 100.) / ((double)DAMAGE_SCALE * sh->size);
@@ -627,33 +627,35 @@ static void build_ship(unit* u, ship* sh, int want)
 {
     const construction* construction = sh->type->construction;
     int size = (sh->size * DAMAGE_SCALE - sh->damage) / DAMAGE_SCALE;
-    int n;
     int can = build(u, sh->number, construction, size, want, 0);
 
-    if ((n = ship_maxsize(sh) - sh->size) > 0 && can > 0) {
-        if (can >= n) {
-            sh->size += n;
-            can -= n;
+    if (can > 0) {
+        int n;
+        if ((n = ship_maxsize(sh) - sh->size) > 0) {
+            if (can >= n) {
+                sh->size += n;
+                can -= n;
+            }
+            else {
+                sh->size += can;
+                n = can;
+                can = 0;
+            }
         }
-        else {
-            sh->size += can;
-            n = can;
-            can = 0;
+
+        if (sh->damage && can) {
+            int repair = can * DAMAGE_SCALE;
+            if (repair > sh->damage) repair = sh->damage;
+            n += repair / DAMAGE_SCALE;
+            if (repair % DAMAGE_SCALE)
+                ++n;
+            sh->damage = sh->damage - repair;
         }
-    }
 
-    if (sh->damage && can) {
-        int repair = can * DAMAGE_SCALE;
-        if (repair > sh->damage) repair = sh->damage;
-        n += repair / DAMAGE_SCALE;
-        if (repair % DAMAGE_SCALE)
-            ++n;
-        sh->damage = sh->damage - repair;
-    }
-
-    if (n) {
-        ADDMSG(&u->faction->msgs,
-            msg_message("buildship", "ship unit size", sh, u, n));
+        if (n) {
+            ADDMSG(&u->faction->msgs,
+                msg_message("buildship", "ship unit size", sh, u, n));
+        }
     }
 }
 

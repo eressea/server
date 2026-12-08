@@ -288,7 +288,8 @@ static int count_materials(const unit *u, const construction *type, int n, int c
 
 int build_skill(unit *u, int basesk, int skill_mod, skill_t sk)
 {
-    int effsk, skills;
+    int effsk;
+    long long skills;
     int dm = get_effect(u, oldpotiontype[P_DOMORE]);
 
     effsk = basesk + skill_mod;
@@ -308,7 +309,8 @@ int build_skill(unit *u, int basesk, int skill_mod, skill_t sk)
         int i = itm ? (*itm)->number : 0;
         if (i > 0) {
             int rings = (u->number < i) ? u->number : i;
-            skills = skills * ((roqf_factor() - 1) * rings + u->number) / u->number;
+            skills *= ((roqf_factor() - 1) * rings + u->number);
+            skills /= u->number;
         }
     }
 
@@ -318,7 +320,8 @@ int build_skill(unit *u, int basesk, int skill_mod, skill_t sk)
         change_effect(u, oldpotiontype[P_DOMORE], -dm);
         skills += dm * effsk;
     }
-    return skills;
+    assert(skills >= 0 && skills <= INT_MAX);
+    return (int) skills;
 }
 
 /** Use up resources for building an object.
