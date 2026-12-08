@@ -2,7 +2,7 @@
 
 #include "kernel/status.h"
 #include <stdbool.h>
-#include <stdint.h>
+#include <stdint.h> // for int32_t
 
 struct message;
 struct weapon_type;

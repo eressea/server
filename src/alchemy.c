@@ -28,7 +28,6 @@
 
 /* libc includes */
 #include <limits.h>
-#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -317,8 +316,8 @@ void scale_effects(unit* u, int n)
             data->value = 0;
         }
         else if (u->number > 0) {
-            uint64_t scale = (uint64_t)data->value * n / u->number;
-            assert(scale <= INT_MAX);
+            long long scale = (long long)data->value * n / u->number;
+            assert(scale>=0 && scale <= INT_MAX);
             data->value = (int) scale;
         }
     }

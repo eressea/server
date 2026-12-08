@@ -28,9 +28,9 @@
 #include <stb_ds.h>
 
 #include <assert.h>
-#include <string.h>
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 typedef struct summary {
     int waffen;
@@ -44,8 +44,8 @@ typedef struct summary {
     int peasants;
     int nunits;
     int playerpop;
-    long long int playermoney;
-    long long int peasantmoney;
+    long long playermoney;
+    long long peasantmoney;
     int armed_men;
     int poprace[MAXRACES];
     int factionrace[MAXRACES];

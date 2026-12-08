@@ -55,7 +55,6 @@
 #include <assert.h>
 #include <ctype.h>
 #include <limits.h>
-#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -784,7 +783,7 @@ void transfermen(unit* u, unit* dst, int n)
     if (dst) {
         enum skill_t sk;
         ship *sh;
-        int delta;
+        long long hp;
 
         assert(dst->number + n > 0);
 
@@ -827,9 +826,10 @@ void transfermen(unit* u, unit* dst, int n)
             transfer_curse(u, dst, n);
             transfer_effects(u, dst, n);
         }
-        delta = (uint64_t)u->hp * n / u->number;
-        dst->hp += delta;
-        u->hp -= delta;
+        hp = (long long)u->hp * n / u->number;
+        assert(hp >= 0 && hp <= INT_MAX);
+        dst->hp += (int) hp;
+        u->hp -= (int)hp;
         /* cannot use scale_number here, because it changes hp+effects: */
         set_number(dst, dst->number + n);
         set_number(u, u->number - n);
@@ -1572,7 +1572,9 @@ void scale_number(unit * u, int n)
     }
     if (u->number > 0) {
         if (n > 0) {
-            u->hp = (uint64_t)u->hp * n / u->number;
+            long long hp = (long long)u->hp * n / u->number;
+            assert(hp >= 0 && hp <= INT_MAX);
+            u->hp = (int) hp;
         }
         else {
             a_removeall(&u->attribs, &at_effect);
