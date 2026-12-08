@@ -930,7 +930,7 @@ attrib_allocation(const resource_type * rtype, region * r, allocation * alist)
     for (al = alist; al; al = al->next) {
         if (avail > 0) {
             int want = required(al->want, al->save);
-            long long dx = (long long)avail * want / nreq;
+            int64_t dx = (int64_t)avail * want / nreq;
             int x, rx = (avail * want) % nreq;
 
             assert(dx < INT_MAX && dx >= 0);

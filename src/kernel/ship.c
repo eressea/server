@@ -617,8 +617,10 @@ int ship_damage_percent(const ship *sh) {
      * DAMAGE_SCALE ist der Faktor zwischen 1 Schadenspunkt und 1 Größenpunkt.
      */
     if (sh->damage > 0) {
-        double d = (sh->damage * 100.) / ((double)DAMAGE_SCALE * sh->size);
-        return (int)ceil(d);
+        int scale = DAMAGE_SCALE * sh->size;
+        int64_t d = (sh->damage * 100 + scale - 1) / scale;
+        assert(d >= 0 && d <= INT_MAX);
+        return (int) d;
     }
     return 0;
 }

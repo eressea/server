@@ -2,12 +2,13 @@
 #define SCORE_H
 
 #include <stddef.h>
+#include <stdint.h>
 #ifdef __cplusplus
 extern "C" {
 #endif
 
     struct item_type;
-    typedef long long score_t;
+    typedef int64_t score_t;
 
     void update_scores(void);
     void write_scores(void);
