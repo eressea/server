@@ -46,7 +46,6 @@
 #include <assert.h>
 #include <limits.h>
 #include <math.h>
-#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -290,7 +289,7 @@ static int count_materials(const unit *u, const construction *type, int n, int c
 int build_skill(unit *u, int basesk, int skill_mod, skill_t sk)
 {
     int effsk;
-    int64_t skills;
+    long long skills;
     int dm = get_effect(u, oldpotiontype[P_DOMORE]);
 
     effsk = basesk + skill_mod;

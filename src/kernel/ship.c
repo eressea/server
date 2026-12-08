@@ -42,7 +42,6 @@
 #include <assert.h>
 #include <limits.h>
 #include <math.h>
-#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -486,12 +485,12 @@ bool ship_crewed(const ship *sh, const unit *cap) {
 
 void scale_ship(ship *sh, int n)
 {
-    uint64_t scale = (uint64_t)sh->size * n / sh->number;
+    long long scale = (long long)sh->size * n / sh->number;
     assert(scale <= INT_MAX);
     sh->size = (int) scale;
     assert(sh->size >= 0);
 
-    scale = (uint64_t)sh->damage * n / sh->number;
+    scale = (long long)sh->damage * n / sh->number;
     assert(scale <= INT_MAX);
     sh->damage = (int)scale;
     assert(sh->damage >= 0);
@@ -618,7 +617,7 @@ int ship_damage_percent(const ship *sh) {
      */
     if (sh->damage > 0) {
         int scale = DAMAGE_SCALE * sh->size;
-        int64_t d = (sh->damage * 100 + scale - 1) / scale;
+        long long d = (sh->damage * 100 + scale - 1) / scale;
         assert(d >= 0 && d <= INT_MAX);
         return (int) d;
     }

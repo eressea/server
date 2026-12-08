@@ -45,8 +45,8 @@ typedef struct summary {
     int peasants;
     int nunits;
     int playerpop;
-    int64_t playermoney;
-    int64_t peasantmoney;
+    long long playermoney;
+    long long peasantmoney;
     int armed_men;
     int poprace[MAXRACES];
     int factionrace[MAXRACES];
