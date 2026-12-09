@@ -308,7 +308,7 @@ int build_skill(unit *u, int basesk, int skill_mod, skill_t sk)
         int i = itm ? (*itm)->number : 0;
         if (i > 0) {
             int rings = (u->number < i) ? u->number : i;
-            skills *= (long long)rings * ((roqf_factor() - 1) + u->number);
+            skills *= (long long)rings * (roqf_factor() - 1) + u->number;
             skills /= u->number;
         }
     }
