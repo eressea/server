@@ -2673,7 +2673,7 @@ static void aftermath(battle * b)
         while (*fig) {
             fighter *df = *fig;
             unit *du = df->unit;
-            attrib *a = a = a_find(du->attribs, &at_unitdissolve);
+            attrib *a = a_find(du->attribs, &at_unitdissolve);
             if (a && a->data.ca[1] == 100) {
                 *fig = df->next;
                 s->alive -= df->alive;
