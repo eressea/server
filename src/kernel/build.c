@@ -292,13 +292,12 @@ int build_skill(unit *u, int basesk, int skill_mod, skill_t sk)
     long long skills;
     int dm = get_effect(u, oldpotiontype[P_DOMORE]);
 
-    effsk = basesk + skill_mod;
+    skills = effsk = basesk + skill_mod;
     assert(effsk >= 0);
+    skills *= u->number;
 
-    skills = effsk * u->number;
-
-    /* technically, nimblefinge and domore should be in a global set of
-     * "game"-attributes, (as at_skillmod) but for a while, we're leaving
+    /* technically, nimblefingers and domore should be in a global set of
+     * "game"-attributes, (as at_skillmod) but for now, we're leaving
      * them in here. */
 
      /* Flinkfingerring wirkt nicht auf Mengenbegrenzte (magische)
@@ -309,7 +308,7 @@ int build_skill(unit *u, int basesk, int skill_mod, skill_t sk)
         int i = itm ? (*itm)->number : 0;
         if (i > 0) {
             int rings = (u->number < i) ? u->number : i;
-            skills *= ((roqf_factor() - 1) * rings + u->number);
+            skills *= (long long)rings * ((roqf_factor() - 1) + u->number);
             skills /= u->number;
         }
     }
@@ -318,7 +317,7 @@ int build_skill(unit *u, int basesk, int skill_mod, skill_t sk)
         /* Auswirkung Schaffenstrunk */
         if (dm > u->number) dm = u->number;
         change_effect(u, oldpotiontype[P_DOMORE], -dm);
-        skills += dm * effsk;
+        skills += (long long)dm * effsk;
     }
     assert(skills >= 0 && skills <= INT_MAX);
     return (int) skills;
