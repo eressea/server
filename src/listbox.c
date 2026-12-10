@@ -13,9 +13,11 @@ void
 insert_selection(list_selection ** p_sel, list_selection * prev,
 const char *str, void *payload)
 {
-    list_selection *sel = (list_selection *)calloc(1, sizeof(list_selection));
+    list_selection *sel = malloc(sizeof(list_selection));
+    if (!sel) abort();
     sel->str = str_strdup(str);
     sel->data = payload;
+    sel->index = 0;
     if (*p_sel) {
         list_selection *s;
         sel->next = *p_sel;
@@ -33,8 +35,9 @@ const char *str, void *payload)
     else {
         *p_sel = sel;
         sel->prev = prev;
-        if (prev)
+        if (prev) {
             sel->index = prev->index + 1;
+        }
     }
 }
 

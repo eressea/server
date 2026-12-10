@@ -134,6 +134,7 @@ static window *wnd_first, *wnd_last;
 static window *win_create(WINDOW * hwin)
 {
     window *wnd = calloc(1, sizeof(window));
+    if (!wnd) abort();
     wnd->handle = hwin;
     if (wnd_first != NULL) {
         wnd->next = wnd_first;

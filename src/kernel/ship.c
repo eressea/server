@@ -617,7 +617,7 @@ int ship_damage_percent(const ship *sh) {
      */
     if (sh->damage > 0) {
         int scale = DAMAGE_SCALE * sh->size;
-        long long d = (sh->damage * 100 + scale - 1) / scale;
+        long long d = ((long long)sh->damage * 100 + scale - 1) / scale;
         assert(d >= 0 && d <= INT_MAX);
         return (int) d;
     }
