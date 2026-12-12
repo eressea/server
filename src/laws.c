@@ -1182,7 +1182,7 @@ int enter_building(unit * u, order * ord, int id, bool report)
         return 0;
     }
 
-    if (leave(u, 0)) {
+    if (leave(u, false)) {
         fset(u, UFL_ENTER);
         u_set_building(u, b);
         return 1;

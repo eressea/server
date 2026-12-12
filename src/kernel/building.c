@@ -854,8 +854,8 @@ unit *building_owner(const building * bld)
     }
     owner = bld->_owner;
     if (!owner || (owner->building != bld || owner->number <= 0)) {
-        unit * heir = building_owner_ex(bld, owner ? owner->faction : 0);
-        return (heir && heir->number > 0) ? heir : 0;
+        unit * heir = building_owner_ex(bld, owner ? owner->faction : NULL);
+        return (heir && heir->number > 0) ? heir : NULL;
     }
     return owner;
 }
