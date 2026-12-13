@@ -9,15 +9,22 @@
 #include <kernel/config.h>
 #include <kernel/faction.h>
 #include <kernel/region.h>
+#include <kernel/spell.h>
 #include <kernel/status.h>
 #include <kernel/unit.h>
 
+#include <util/message.h>
 #include <util/rand.h>
 
 #include <CuTest.h>
 
 #include <stddef.h>          // for NULL
 #include <stdbool.h>
+
+static void setup_messages(void) {
+    mt_create_va(mt_new("flee_effect_1", NULL), "mage:unit", "spell:spell", "amount:int", MT_NEW_END);
+}
+
 static void test_immolation(CuTest *tc)
 {
     castorder co;
@@ -171,8 +178,11 @@ static void test_flee_spell(CuTest *tc)
     side *ds, *as;
     fighter *df, *af;
     int i, n;
+    message *msg;
+    spell *sp;
 
     test_setup();
+    setup_messages();
     config_set("magic.resist.enable", "0");
     r = test_create_plain(0, 0);
     du = test_create_unit(test_create_faction(), r);
@@ -185,6 +195,7 @@ static void test_flee_spell(CuTest *tc)
     af = make_fighter(b, au, as, true);
     set_enemy(as, ds, true);
     test_create_castorder(&co, au, 9, 10.0, 0, NULL);
+    co.sp = sp = test_create_spell();
     co.magician.fig = af;
 
     for (i = 0, n = 0; i != df->alive; ++i) {
@@ -192,8 +203,14 @@ static void test_flee_spell(CuTest *tc)
     }
     /* affect 40 people in combat with panic */
     CuAssertIntEquals(tc, co.level, flee_spell(&co, 0, false));
-    CuAssertPtrNotNull(tc, test_find_messagetype(au->faction->battles->msgs, "flee_effect_1"));
-    CuAssertPtrNotNull(tc, test_find_messagetype(du->faction->battles->msgs, "flee_effect_1"));
+    CuAssertPtrNotNull(tc, msg = test_find_messagetype(au->faction->battles->msgs, "flee_effect_1"));
+    CuAssertPtrEquals(tc, au, msg->parameters[0].v);
+    CuAssertPtrEquals(tc, sp, msg->parameters[1].v);
+    CuAssertIntEquals(tc, 40, msg->parameters[2].i);
+    CuAssertPtrNotNull(tc, msg = test_find_messagetype(du->faction->battles->msgs, "flee_effect_1"));
+    CuAssertPtrEquals(tc, au, msg->parameters[0].v);
+    CuAssertPtrEquals(tc, sp, msg->parameters[1].v);
+    CuAssertIntEquals(tc, 40, msg->parameters[2].i);
     for (i = 0, n = 0; i != df->alive; ++i) {
         if (df->person[i].flags & FL_PANICED) {
             ++n;
@@ -212,6 +229,7 @@ static void test_flee_spell(CuTest *tc)
             CuAssertIntEquals(tc, i, df->person[i].attack);
         }
     }
+    free_castorder(&co);
     test_teardown();
 }
 

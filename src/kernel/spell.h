@@ -46,6 +46,7 @@ extern "C" {
     int sp_antimagiczone(struct castorder *co);
 
     struct spell * create_spell(const char * name);
+    void free_spell(struct spell *sp);
     struct spell * find_spell(const char *name);
     void add_spell(struct selist **slistp, spell * sp);
     void free_spells(void);

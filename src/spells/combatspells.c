@@ -873,7 +873,7 @@ int flee_spell(struct castorder * co, int strength, bool pre_combat)
 
             for (n = 0; force > 0 && n != df->alive; ++n) {
                 if (df->person[n].flags & FL_PANICED) {   /* bei SPL_SONG_OF_FEAR moeglich */
-                    df->person[n].attack -= 1;
+                    df->person[n].attack--;
                     --force;
                     ++panik;
                 }
