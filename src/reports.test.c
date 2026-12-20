@@ -528,6 +528,57 @@ static void test_get_addresses(CuTest *tc) {
     test_teardown();
 }
 
+static void test_get_addresses_anon(CuTest *tc) {
+    report_context ctx;
+    faction *f, *f1;
+    region *r;
+    unit *u;
+
+    test_setup();
+    f = test_create_faction();
+    f1 = test_create_faction();
+    r = test_create_plain(0, 0);
+    test_create_unit(f, r);
+    u = test_create_unit(f1, r);
+    u->flags |= UFL_ANON_FACTION;
+    prepare_report(&ctx, f, NULL);
+    CuAssertPtrEquals(tc, r, ctx.first);
+    CuAssertPtrEquals(tc, NULL, ctx.last);
+    get_addresses(&ctx);
+    CuAssertPtrNotNull(tc, ctx.addresses);
+    CuAssertIntEquals(tc, 1, selist_length(ctx.addresses));
+    CuAssertTrue(tc, selist_contains(ctx.addresses, f, NULL));
+    CuAssertTrue(tc, !selist_contains(ctx.addresses, f1, NULL));
+    finish_reports(&ctx);
+    test_teardown();
+}
+
+static void test_get_addresses_anon_ally(CuTest *tc) {
+    report_context ctx;
+    faction *f, *f1;
+    region *r;
+    unit *u;
+
+    test_setup();
+    f = test_create_faction();
+    f1 = test_create_faction();
+    r = test_create_plain(0, 0);
+    test_create_unit(f, r);
+    u = test_create_unit(f1, r);
+    u->flags |= UFL_ANON_FACTION;
+    ally_set(&f1->allies, f, HELP_FSTEALTH);
+    prepare_report(&ctx, f, NULL);
+    CuAssertPtrEquals(tc, r, ctx.first);
+    CuAssertPtrEquals(tc, NULL, ctx.last);
+    get_addresses(&ctx);
+    CuAssertPtrNotNull(tc, ctx.addresses);
+    CuAssertIntEquals(tc, 2, selist_length(ctx.addresses));
+    CuAssertTrue(tc, selist_contains(ctx.addresses, f, NULL));
+    CuAssertTrue(tc, selist_contains(ctx.addresses, f1, NULL));
+    finish_reports(&ctx);
+    test_teardown();
+}
+
 static void test_get_addresses_fstealth(CuTest *tc) {
     report_context ctx;
     faction *f, *f2, *f1;
@@ -1239,6 +1290,8 @@ CuSuite* get_reports_suite(void)
     SUITE_ADD_TEST(suite, test_prepare_lighthouse_range);
     SUITE_ADD_TEST(suite, test_prepare_travelthru);
     SUITE_ADD_TEST(suite, test_get_addresses);
+    SUITE_ADD_TEST(suite, test_get_addresses_anon);
+    SUITE_ADD_TEST(suite, test_get_addresses_anon_ally);
     SUITE_ADD_TEST(suite, test_get_addresses_fstealth);
     SUITE_ADD_TEST(suite, test_get_addresses_fstealth_ally);
     SUITE_ADD_TEST(suite, test_get_addresses_travelthru);

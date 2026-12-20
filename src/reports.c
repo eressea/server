@@ -1165,7 +1165,13 @@ void get_addresses(report_context * ctx)
                 const unit *u = r->units;
                 while (u != NULL) {
                     if (u->faction != ctx->f) {
-                        if (cansee(ctx->f, r, u, stealthmod)) {
+                        bool anon = false;
+                        if (u->flags & UFL_ANON_FACTION) {
+                            if (!alliedunit(u, ctx->f, HELP_FSTEALTH)) {
+                                anon = true;
+                            }
+                        }
+                        if (!anon && cansee(ctx->f, r, u, stealthmod)) {
                             faction *sf = get_otherfaction(u);
                             if (sf && sf != lastf) {
                                 add_seen_faction_i(&flist, sf);
