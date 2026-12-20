@@ -39,7 +39,7 @@ static void test_register_building(CuTest * tc)
     test_teardown();
 }
 
-static void test_building_set_owner(CuTest * tc)
+static void test_building_set_owner(CuTest *tc)
 {
     struct region *r;
     struct building *bld;
@@ -63,6 +63,7 @@ static void test_building_set_owner(CuTest * tc)
     CuAssertPtrEquals(tc, u2, building_owner(bld));
     test_teardown();
 }
+
 
 static void test_buildingowner_goes_to_next_when_empty(CuTest * tc)
 {
