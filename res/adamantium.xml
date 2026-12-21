@@ -28,7 +28,7 @@
       <construction skill="armorer" minskill="10">
         <requirement type="adamantium" quantity="3"/>
       </construction>
-      <armor ac="7" penalty="0.1" magres="0.3"/>
+      <armor ac="7" penalty="0.1" laen="yes" magres="0.3"/>
     </item>
   </resource>
 
