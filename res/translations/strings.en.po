@@ -302,7 +302,7 @@ msgstr "duncebun"
 
 msgctxt "iteminfo"
 msgid "firesword"
-msgstr "The flaming sword gives its bearer an attack of 3d6+10 plus an additional fireball causing 2d6 damage to 1-10 victims. Using a flaming sword requires a minimum skill of 7. It grants an additional +1 to your skill and your resistance to magic will be increased."
+msgstr "The flaming sword gives its bearer an attack of 3d6+10 plus an additional fireball causing 2d6 damage to 1-10 victims. It grants an additional +1 to your skill and your resistance to magic will be increased."
 
 msgid "p9"
 msgstr "horsepower potion"
