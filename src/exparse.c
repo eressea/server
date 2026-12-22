@@ -268,7 +268,7 @@ static void handle_armor(parseinfo *pi, const XML_Char *el, const XML_Char **att
 }
 
 static void handle_weapon(parseinfo *pi, const XML_Char *el, const XML_Char **attr) {
-    const char *flag_names[] = { "missile", "magical", "pierce", "cut", "bash", "siege", "armorpiercing", "horse", "useshield", NULL };
+    const char *flag_names[] = { "missile", "magical", "pierce", "cut", "bash", "siege", "armorpiercing", "useshield", NULL };
     resource_type *rtype = (resource_type *)pi->object;
     item_type * itype = rtype->itype;
     weapon_type *wtype = new_weapontype(itype, 0, frac_zero, NULL, 0, 0, 0, NOSKILL);

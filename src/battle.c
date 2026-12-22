@@ -143,7 +143,7 @@ static void init_rules(void)
     rule_population_damage = config_get_int("rules.combat.populationdamage", 20);
     rule_anon_battle = config_get_int("rules.stealth.anon_battle", 1) != 0;
     rule_igjarjuk_curse = config_get_int("rules.combat.igjarjuk_curse", 0) != 0;
-    rule_cavalry_mode = config_get_int("rules.cavalry.mode", 1);
+    rule_cavalry_mode = config_get_int("rules.cavalry.mode", 0);
     rule_cavalry_skill = config_get_int("rules.cavalry.skill", 2);
     rule_vampire = config_get_int("rules.combat.demon_vampire", 0);
     rule_loot = config_get_int("rules.combat.loot",
@@ -723,8 +723,7 @@ weapon_effskill(troop t, troop enemy, const weapon * w,
             }
         }
         /* Burgenbonus, Pferdebonus */
-        if (is_riding(t) && (wtype == NULL || (fval(wtype, WTF_HORSEBONUS)
-            && !fval(wtype, WTF_MISSILE)))) {
+        if (is_riding(t) && (wtype == NULL || (!fval(wtype, WTF_MISSILE)))) {
             skill += CavalryBonus(tu, enemy, BONUS_SKILL);
         }
 
@@ -1311,8 +1310,7 @@ terminate(troop dt, troop at, int type, const char *damage_formula, bool missile
     calculate_attack_type(at, dt, type, missile, &awtype, &attskill, &magic);
     calculate_defense_type(at, dt, type, missile, &dwtype, &defskill);
     
-    if (is_riding(at) && (awtype == NULL || (fval(awtype, WTF_HORSEBONUS)
-        && !fval(awtype, WTF_MISSILE)))) {
+    if (is_riding(at) && (awtype == NULL || !fval(awtype, WTF_MISSILE))) {
         damage += CavalryBonus(au, dt, BONUS_DAMAGE);
     }
 

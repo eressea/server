@@ -487,7 +487,7 @@ static void json_building(cJSON *json, building_type *bt) {
 static void json_weapon(cJSON* json, weapon_type* wtype) {
     cJSON* child;
     const char* flags[] = {
-        "missile", "magical", "pierce", "cut", "blunt", "siege", "armorpiercing", "horse", "useshield", NULL
+        "missile", "magical", "pierce", "cut", "blunt", "siege", "armorpiercing", "useshield", NULL
     };
 
     if (json->type != cJSON_Object) {
