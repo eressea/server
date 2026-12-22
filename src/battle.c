@@ -143,7 +143,7 @@ static void init_rules(void)
     rule_population_damage = config_get_int("rules.combat.populationdamage", 20);
     rule_anon_battle = config_get_int("rules.stealth.anon_battle", 1) != 0;
     rule_igjarjuk_curse = config_get_int("rules.combat.igjarjuk_curse", 0) != 0;
-    rule_cavalry_mode = config_get_int("rules.cavalry.mode", 1);
+    rule_cavalry_mode = config_get_int("rules.cavalry.mode", 0);
     rule_cavalry_skill = config_get_int("rules.cavalry.skill", 2);
     rule_vampire = config_get_int("rules.combat.demon_vampire", 0);
     rule_loot = config_get_int("rules.combat.loot",
