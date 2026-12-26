@@ -281,9 +281,9 @@ function test_unit()
     local u = unit.create(f, r)
     u.number = 20
     u.name = "Enno"
-    assert(u.name=="Enno")
+    assert_equal("Enno", u.name)
     u.info = "Spazz"
-    assert(u.info=="Spazz")
+    assert_equal("Spazz", u.info)
     u:add_item("sword", 4)
     assert(u:get_item("sword")==4)
     assert(u:get_pooled("sword")==4)
@@ -388,7 +388,6 @@ function test_guard()
   u1:set_skill("melee", 10)
   u1:clear_orders()
   u1:add_order("NACH O")
-  u1.name="Kalle Pimp"
 
   local f2 = faction.create('human')
   f2.age = 20

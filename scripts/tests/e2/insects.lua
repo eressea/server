@@ -94,7 +94,6 @@ function test_ride_through_mountain()
     local r3 = region.create(3, 0, "plain")
     local f = faction.create("insect")
     local u = unit.create(f, r1, 1)
-    u.name="Hercules"
     u:add_order('NACH O O')
     u:add_item('horse', 1)
     u:set_skill('riding', 1, true)

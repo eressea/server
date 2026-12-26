@@ -47,7 +47,6 @@ function test_migration_no_familiars()
     local u3 = unit.create(f2, r)
     u3.race = 'goblin'
     u2.familiar = u3
-    u.name = 'Kappa'
     u3:add_order('KONTAKTIERE ' .. itoa36(u.id))
     u:add_order('ZAUBERE STUFE 1 "Ritual der Aufnahme" ' .. itoa36(u3.id))
     u.aura = 9
