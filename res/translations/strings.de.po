@@ -349,7 +349,7 @@ msgstr "Dumpfbackenbrot"
 
 msgctxt "iteminfo"
 msgid "firesword"
-msgstr "Ein Flammenschwert gibt dem Träger, der kein Magier sein muß, zusätzlich zu seinem normalen Angriff (3d6+10) einen kleinen Feuerballangriff, der bei 1-10 Opfern 2d6 magischen Schaden verursacht. Ein Flammenschwert verleiht einen zusätzlichen Kampfbonus von +1 und erhöht die Magieresistenz seines Trägers wie ein Laenschwert."
+msgstr "Ein Flammenschwert gibt dem Träger, der kein Magier sein muß, zusätzlich zu seinem normalen Angriff (3d6+10) einen kleinen Feuerballangriff, der bei 1-10 Opfern 2d6 magischen Schaden verursacht. Ein Flammenschwert verleiht einen zusätzlichen Kampfbonus von +1 und erhöht die Magieresistenz seines Trägers."
 
 msgid "stat_hitpoints"
 msgstr "Trefferpunkte"
