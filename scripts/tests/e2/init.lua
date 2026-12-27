@@ -1,3 +1,4 @@
+require 'tests.e2.spells'
 require 'tests.shared.process'
 require 'tests.shared.items'
 require 'tests.shared.spells'

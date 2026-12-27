@@ -15,6 +15,7 @@
 
 #include <util/message.h>
 #include <util/rand.h>
+#include <util/variant.h>
 
 #include <CuTest.h>
 

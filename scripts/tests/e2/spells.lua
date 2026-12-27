@@ -13,6 +13,36 @@ function setup()
     eressea.settings.set("magic.resist.enable", "0")
     eressea.settings.set("magic.fumble.enable", "0")
     eressea.settings.set("magic.regeneration.enable", "0")
+    eressea.settings.set("rules.food.flags", 4) -- FOOD_IS_FREE
+end
+
+function test_firuns_fell()
+    local r = region.create(0, 0, 'glacier')
+    local f = faction.create('insect')
+    local u = unit.create(f, r, 1)
+    u.race = 'human'
+    local u2 = unit.create(f, r, 10)
+    local u3 = unit.create(f, r, 10)
+    u.magic = 'gwyrrd'
+    u:set_skill('magic', 24)
+    u.aura = 1000
+    u:add_spell('cold_protection')
+    u.name = 'Xolgrim'
+    u2.name = 'Kappa'
+
+    local uid = itoa36(u2.id)
+    u:add_order("ZAUBERE STUFE 2 'Firuns Fell' " .. uid)
+    u2:add_order('ARBEITEN')
+    process_orders()
+    assert_equal(100, u2:get_item("money"))
+    assert_not_equal(0, u:get_curse("insectfur"))
+    u:clear_orders()
+    process_orders()
+    u3:add_order("GIB " .. uid .. " 10 PERSONEN")
+    assert_equal(200, u2:get_item("money"))
+    process_orders()
+    assert_equal(20, u2.number)
+    assert_equal(400, u2:get_item("money"))
 end
 
 function test_undead_cannot_enter_holyground()
@@ -530,3 +560,4 @@ function test_firewall()
 	assert_false(r2:has_border("firewall", directions.WEST))
 	assert_true(u2.hp < u2.hp_max)
 end
+
