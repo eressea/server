@@ -202,8 +202,8 @@ static void test_flee_spell(CuTest *tc)
     for (i = 0, n = 0; i != df->alive; ++i) {
         df->person[i].attack = i;
     }
-    /* affect 40 people in combat with panic */
-    CuAssertIntEquals(tc, co.level, flee_spell(&co, 0, false));
+    /* affect 40 people in pre-combat with panic */
+    CuAssertIntEquals(tc, co.level, flee_spell(&co, 0, true));
     CuAssertPtrNotNull(tc, msg = test_find_messagetype(au->faction->battles->msgs, "flee_effect_1"));
     CuAssertPtrEquals(tc, au, msg->parameters[0].v);
     CuAssertPtrEquals(tc, sp, msg->parameters[1].v);
@@ -220,16 +220,22 @@ static void test_flee_spell(CuTest *tc)
     }
     CuAssertIntEquals(tc, 40, n);
 
-    /* units that are already panicked get -1 to attack */
+    /* units that were already panicked get -1 to attack */
     CuAssertIntEquals(tc, co.level, flee_spell(&co, 0, false));
-    for (i = 0; i != df->alive; ++i) {
+    for (n =0, i = 0; i != df->alive; ++i) {
         if (df->person[i].flags & FL_PANICED) {
-            CuAssertIntEquals(tc, i - 1, df->person[i].attack);
+            ++n;
+            if (df->person[i].attack != i) {
+                ++n;
+            }
+            CuAssertTrue(tc, i >= df->person[i].attack);
+            CuAssertTrue(tc, i - 1 <= df->person[i].attack);
         }
         else {
             CuAssertIntEquals(tc, i, df->person[i].attack);
         }
     }
+    CuAssertIntEquals(tc, 80, n);
     free_castorder(&co);
     test_teardown();
 }

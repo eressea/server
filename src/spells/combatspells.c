@@ -831,18 +831,12 @@ int sp_chaosrow(struct castorder * co)
     return level;
 }
 
-static bool select_afraid(const side *vs, const fighter *fig, void *cbdata)
-{
-    int row = get_unitrow(fig, vs);
-    UNUSED_ARG(cbdata);
-    if (row >= FIGHT_ROW && row <= AVOID_ROW) {
-        return fig->alive + fig->run.number < fig->unit->number;
-    }
-    return false;
-}
-
-/* Gesang der Furcht (Kampfzauber) */
-/* Panik (Praekampfzauber) */
+/**
+ * Diverse Flucht- und Panik-zauber
+ *
+ * Grauen der Schlacht (Praekampfzauber)
+ * Gesang der Furcht (Kampfzauber)
+ */
 int flee_spell(struct castorder * co, int strength, bool pre_combat)
 {
     fighter ** arr, * fi = co->magician.fig;
@@ -863,7 +857,7 @@ int flee_spell(struct castorder * co, int strength, bool pre_combat)
         return 0;
     }
 
-    arr = select_fighters(b, fi->side, FS_ENEMY, pre_combat ? select_afraid : select_alive, NULL);
+    arr = select_fighters(b, fi->side, FS_ENEMY, pre_combat ? NULL : select_alive, NULL);
     if (arr) {
         size_t qi, ql = arrlen(arr);
         scramble_fighters(arr, ql);
@@ -983,14 +977,16 @@ int sp_berserk(struct castorder * co)
         }
     }
 
-    m =
-        msg_message("cast_berserk_effect", "mage spell amount", fi->unit, sp,
+    m = msg_message("cast_berserk_effect", "mage spell amount", fi->unit, sp,
         targets);
     message_all(b, m);
     msg_release(m);
     return level;
 }
 
+/**
+ * Gesang der Angst
+ */
 int sp_frighten(struct castorder * co)
 {
     fighter * fi = co->magician.fig;
